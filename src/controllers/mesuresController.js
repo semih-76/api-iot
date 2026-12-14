@@ -156,8 +156,34 @@ export const createMesure = async (req, res) => {
             id: resultat.insertedId
         });
     } catch (error) {
-        if (error.code === 11000)
-        console.error("Erreur dans createMesure :", error);
-        res.status(500).json({ message: error.message });
+        if (error.code === 11000) {
+        return res.status(409).json({ message: "Cette mesure existe déjà" });
+    }
+    next(error);
     }
 }
+
+export const getJournaux = async (req, res, next) => {
+    try {
+        const db = getDB();
+        const collection = db.collection("journaux");
+
+        const { type, limite } = req.query;
+        const filtre = {};
+
+        if (type) {
+            filtre.type = type;
+        }
+
+        const maxResultats = parseInt(limite) || 50;
+        const journaux = await collection
+            .find(filtre)
+            .sort({ date: -1 })
+            .limit(maxResultats)
+            .toArray();
+
+        res.status(200).json(journaux);
+    } catch (error) {
+        next(error);
+    }
+};
