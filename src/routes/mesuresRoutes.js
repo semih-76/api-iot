@@ -1,5 +1,5 @@
 import express from 'express'
-import { lastMesures, recenteMesures, mesureById, statsMesures } from '../controllers/mesuresController.js';
+import { lastMesures, recenteMesures, mesureById, statsMesures, getJournaux } from '../controllers/mesuresController.js';
 
 
 const router = express.Router();
