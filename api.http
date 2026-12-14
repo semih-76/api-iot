@@ -1,0 +1,63 @@
+@baseUrl = https://api-grp1.monserveur.name/api
+# Pour tester en local, commente la ligne au-dessus et décommente celle-ci :
+# @baseUrl = http://localhost:3000/api
+
+### 0. Vérifier que l'API est en ligne
+GET {{baseUrl}}/sante
+
+### 1. Dernière mesure
+GET {{baseUrl}}/mesures/derniere
+
+### 2. Mesures récentes avec filtres
+GET {{baseUrl}}/mesures?debut=2026-01-01T00:00:00Z&fin=2026-12-31T23:59:59Z&limite=10
+
+### 3. Mesure par ID (remplace par un vrai _id obtenu via la requête 1)
+GET {{baseUrl}}/mesures/65f123456789abcdef012345
+
+### 4. ID invalide (attendu : 400)
+GET {{baseUrl}}/mesures/id-invalide
+
+### 5. Statistiques sur une période
+GET {{baseUrl}}/mesures/stats?debut=2026-01-01T00:00:00Z&fin=2026-12-31T23:59:59Z
+
+### 6. Ajouter une mesure valide (attendu : 201)
+POST {{baseUrl}}/mesures
+Content-Type: application/json
+
+{
+  "reference_capteur": "S2120-01",
+  "instant_mesure": "2026-12-14T21:30:00Z",
+  "temperature": 14.5,
+  "vent_vitesse": 12.3,
+  "humidite": 65
+}
+
+### 7. Tester un doublon : relance exactement la même mesure (attendu : 409)
+POST {{baseUrl}}/mesures
+Content-Type: application/json
+
+{
+  "reference_capteur": "S2120-01",
+  "instant_mesure": "2026-12-14T21:30:00Z",
+  "temperature": 14.5,
+  "vent_vitesse": 12.3,
+  "humidite": 65
+}
+
+### 8. Tester une mesure invalide (attendu : 400 + enregistrement dans journaux)
+POST {{baseUrl}}/mesures
+Content-Type: application/json
+
+{
+  "reference_capteur": "",
+  "instant_mesure": "date-fausse",
+  "temperature": "chaud",
+  "vent_vitesse": 10,
+  "humidite": 150
+}
+
+### 9. Consulter tous les journaux
+GET {{baseUrl}}/journaux
+
+### 10. Filtrer les journaux par type
+GET {{baseUrl}}/journaux?type=rejet_validation
